@@ -80,10 +80,58 @@
 
   </main>
 
+  <!-- Sandbox Spooled Up Modal -->
+  <div id="startup-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="bg-white rounded-xl shadow-xl border border-gray-200 max-w-md w-full p-6 text-center">
+      <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-600 text-2xl">
+        ✓
+      </div>
+      <h3 id="modal-title" class="text-xl font-bold text-gray-900 mb-2">Sandbox Has Spooled Up</h3>
+      <p class="text-gray-600 text-sm md:text-base leading-relaxed mb-5">
+        Everything has been triggered and is now spinning up. Please note that it may take <strong>up to a minute</strong> for the site and application to become reachable.
+      </p>
+      <p class="text-gray-600 text-sm mb-6">
+        Main app content will be available at:<br />
+        <a href="https://sandbox.fortulab.com/books" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline font-semibold break-all">
+          https://sandbox.fortulab.com/books
+        </a>
+      </p>
+      <div class="flex flex-col sm:flex-row justify-center gap-3">
+        <a href="https://sandbox.fortulab.com/books" target="_blank" rel="noopener noreferrer" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-5 rounded-lg shadow transition-colors">
+          Open Books ↗
+        </a>
+        <button id="btn-close-modal" type="button" class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold py-2.5 px-5 rounded-lg transition-colors">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const API_BASE = "https://scw-sandbox-api-cz-d4gwghcbhpa6fdec.westeurope-01.azurewebsites.net/api";
     let isAuthenticated = false;
     let pollTimer = null;
+
+    const startupModal = document.getElementById("startup-modal");
+    const btnCloseModal = document.getElementById("btn-close-modal");
+
+    function openStartupModal() {
+      startupModal.classList.remove("hidden");
+    }
+
+    function closeStartupModal() {
+      startupModal.classList.add("hidden");
+    }
+
+    btnCloseModal.addEventListener("click", closeStartupModal);
+    startupModal.addEventListener("click", (e) => {
+      if (e.target === startupModal) closeStartupModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !startupModal.classList.contains("hidden")) {
+        closeStartupModal();
+      }
+    });
 
     function formatTime(sec) {
       const safeSec = Math.max(0, Number(sec) || 0);
@@ -192,6 +240,7 @@
           <p class="text-green-700">[OK] Request accepted (${data.status || res.status}).</p>
           <p class="text-gray-700">[INFO] Server ID: <code>${data.serverId || "-"}</code></p>
         `);
+        openStartupModal();
         setTimeout(refreshSandboxStatus, 2500);
       } catch (err) {
         renderStatus(`<p>[ERROR] StartSandbox failed: ${err.message}</p>`, true);
